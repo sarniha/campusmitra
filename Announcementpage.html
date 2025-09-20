@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Campus Mitra - Alumni Network</title>
+  <style>
+    /* Reset & base */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg,#0c1222 0%,#1a2332 50%,#0f1824 100%);
+      color: #fff;
+      min-height: 100vh;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg,#1a2332 0%,#0c1222 100%);
+      padding: 1rem 1.5rem;
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid rgba(0,255,157,0.12);
+    }
+    .header-content {
+      max-width: 1200px; margin: 0 auto; display:flex;
+      align-items:center; justify-content:space-between; gap:1rem;
+      flex-wrap:wrap;
+    }
+    .logo { display:flex; align-items:center; gap:.75rem; }
+    .logo-icon {
+      width:48px; height:48px; border-radius:10px;
+      background:linear-gradient(135deg,#00ff9d,#00d4ff);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:#0c1222;
+    }
+    .logo-text { font-size:1.2rem; font-weight:700; background:linear-gradient(135deg,#00ff9d,#fff);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .header-actions { display:flex; gap:.6rem; align-items:center; }
+
+    .btn {
+      padding:.6rem 1rem; border-radius:22px; border:0; cursor:pointer; font-weight:600;
+      transition:all .18s ease;
+    }
+    .btn-primary { background:linear-gradient(135deg,#00ff9d,#00d4ff); color:#0c1222; }
+    .btn-secondary { background:rgba(255,255,255,0.06); color:#fff; border:1px solid rgba(0,255,157,0.12); }
+
+    /* Container */
+    .container { max-width:1200px; margin:1.25rem auto; padding:0 1rem; }
+
+    /* Search & Filters */
+    .search-container { position:relative; margin-bottom:1rem; }
+    .search-input {
+      width:100%; max-width:520px; padding:0.9rem 1rem 0.9rem 3rem;
+      border-radius:28px; border:1px solid rgba(0,255,157,0.12);
+      background: rgba(255,255,255,0.03); color:#fff; outline:none;
+    }
+    .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); pointer-events:none; color:#00ff9d; }
+
+    .filters { display:flex; gap:.6rem; margin:1rem 0 1.6rem 0; flex-wrap:wrap; }
+    .filter-btn {
+      padding:.45rem .85rem; border-radius:18px; background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.04); color:#b6c7df; cursor:pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background:linear-gradient(135deg,#00ff9d,#00d4ff); color:#0c1222; border-color:transparent;
+    }
+
+    /* Grid & Cards */
+    .announcements-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1.25rem;
+    }
+    .announcement-card {
+      position:relative;
+      border-radius:14px; padding:1.15rem; overflow:hidden;
+      background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04); backdrop-filter: blur(8px);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .announcement-card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(0,0,0,0.45); border-color:rgba(0,255,157,0.12); }
+    .announcement-card.pinned::before {
+      content:""; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(135deg,#00ff9d,#00d4ff);
+    }
+
+    .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.6rem; gap:.5rem; }
+    .category-badge { padding:.25rem .65rem; border-radius:14px; font-weight:700; font-size:.82rem; color:#fff; display:inline-flex; align-items:center; gap:.4rem; }
+    .category-event { background:linear-gradient(135deg,#ff6b6b,#ff8e8e); }
+    .category-job { background:linear-gradient(135deg,#4ecdc4,#44a08d); }
+    .category-news { background:linear-gradient(135deg,#45b7d1,#96c93d); }
+    .category-urgent { background:linear-gradient(135deg,#f39c12,#e67e22); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%{ box-shadow:0 0 0 0 rgba(243,156,18,0.6);} 70%{ box-shadow:0 0 0 8px rgba(243,156,18,0);} 100%{ box-shadow:0 0 0 0 rgba(243,156,18,0);} }
+
+    .pin-indicator { background:linear-gradient(135deg,#00ff9d,#00d4ff); color:#0c1222; padding:.18rem; border-radius:999px; font-size:.82rem; }
+
+    .card-title { font-size:1.08rem; font-weight:700; margin-bottom:.45rem; color:#fff; }
+    .card-description { color:#b9c9df; line-height:1.45; margin-bottom:.7rem; }
+    .card-meta { display:flex; justify-content:space-between; color:#92a1c3; font-size:.9rem; margin-bottom:.6rem; gap:.5rem; flex-wrap:wrap; }
+    .card-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+
+    .action-btn {
+      background:none; border:0; padding:.45rem .55rem; border-radius:8px; cursor:pointer; color:#b9c9df;
+      display:inline-flex; gap:.45rem; align-items:center; font-weight:600;
+    }
+    .action-btn:hover { background:rgba(0,255,157,0.06); color:#00ff9d; }
+    .like-btn.liked { color:#ff6b6b; }
+
+    .share-menu { position:relative; }
+    .share-dropdown {
+      position:absolute; right:0; bottom:100%; transform:translateY(-8px);
+      background:rgba(10,18,30,0.95); border:1px solid rgba(0,255,157,0.08);
+      padding:.4rem; border-radius:8px; display:none; min-width:140px;
+    }
+    .share-dropdown.show { display:block; }
+    .share-option { padding:.45rem .6rem; border-radius:6px; cursor:pointer; font-weight:600; color:#cfe9e1; display:block; }
+    .share-option:hover { background:rgba(0,255,157,0.06); color:#00ff9d; }
+
+    /* Archive */
+    .archive-section { margin-top:2.4rem; padding-top:1.2rem; border-top:1px solid rgba(255,255,255,0.04); }
+    .section-title { font-size:1.1rem; font-weight:700; margin-bottom:.8rem; display:flex; gap:.5rem; align-items:center; }
+
+    /* Responsive tweaks */
+    @media (max-width:700px) {
+      .logo-text{ display:none; }
+      .announcements-grid { grid-template-columns: 1fr; }
+      .header-content { gap:.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">CM</div>
+        <div class="logo-text">Campus Mitra</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary">Profile</button>
+        <button type="button" id="newAnnouncementBtn" class="btn btn-primary">+ New Announcement</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Search -->
+    <div class="search-container">
+      <input id="searchInput" class="search-input" placeholder="Search announcements..." type="search" />
+      <div class="search-icon">🔍</div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters" id="filters">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="event">🎉 Events</button>
+      <button type="button" class="filter-btn" data-filter="job">💼 Jobs</button>
+      <button type="button" class="filter-btn" data-filter="news">📰 News</button>
+      <button type="button" class="filter-btn" data-filter="urgent">⚠️ Urgent</button>
+    </div>
+
+    <!-- Pinned -->
+    <div class="section-title">📌 Pinned Announcements</div>
+    <div class="announcements-grid" id="pinnedGrid">
+      <!-- pinned card 1 -->
+      <article class="announcement-card pinned" data-category="event" aria-label="Alumni Meet 2024">
+        <div class="card-header">
+          <div class="category-badge category-event">🎉 Event</div>
+          <div class="pin-indicator" title="Pinned">📌</div>
+        </div>
+        <div class="card-title">Alumni Meet 2024 - Silver Jubilee Celebration</div>
+        <div class="card-description">Join our 25th anniversary celebration — reconnect, network, and celebrate with fellow alumni.</div>
+        <div class="card-meta"><span>📅 Dec 15, 2024</span><span>👤 Admin</span></div>
+        <div class="card-actions">
+          <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">24</span></button>
+          <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">12</span></button>
+          <div class="share-menu">
+            <button type="button" class="action-btn share-btn"><span>📤</span>Share</button>
+            <div class="share-dropdown" role="menu">
+              <div class="share-option" data-share="linkedin">LinkedIn</div>
+              <div class="share-option" data-share="email">Email</div>
+              <div class="share-option" data-share="whatsapp">WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- pinned card 2 -->
+      <article class="announcement-card pinned" data-category="urgent" aria-label="Directory update">
+        <div class="card-header">
+          <div class="category-badge category-urgent">⚠️ Urgent</div>
+          <div class="pin-indicator" title="Pinned">📌</div>
+        </div>
+        <div class="card-title">Important: Alumni Directory Update Required</div>
+        <div class="card-description">Please update your contact information in the alumni directory by December 31st to continue receiving updates.</div>
+        <div class="card-meta"><span>📅 Sep 19, 2024</span><span>👤 Registrar</span></div>
+        <div class="card-actions">
+          <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">8</span></button>
+          <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">5</span></button>
+          <div class="share-menu">
+            <button type="button" class="action-btn share-btn"><span>📤</span>Share</button>
+            <div class="share-dropdown" role="menu">
+              <div class="share-option" data-share="linkedin">LinkedIn</div>
+              <div class="share-option" data-share="email">Email</div>
+              <div class="share-option" data-share="whatsapp">WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Recent -->
+    <div class="section-title" style="margin-top:1.6rem;">🆕 Recent Announcements</div>
+    <div class="announcements-grid" id="recentGrid">
+      <article class="announcement-card" data-category="job" aria-label="Software Engineer opening">
+        <div class="card-header"><div class="category-badge category-job">💼 Job</div></div>
+        <div class="card-title">Software Engineer Opening at Tech Corp</div>
+        <div class="card-description">Exciting opportunity for experienced developers. 5+ years experience required. Remote work available.</div>
+        <div class="card-meta"><span>📅 Sep 18, 2024</span><span>👤 Career Services</span></div>
+        <div class="card-actions">
+          <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">15</span></button>
+          <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">7</span></button>
+          <div class="share-menu">
+            <button type="button" class="action-btn share-btn"><span>📤</span>Share</button>
+            <div class="share-dropdown" role="menu">
+              <div class="share-option" data-share="linkedin">LinkedIn</div>
+              <div class="share-option" data-share="email">Email</div>
+              <div class="share-option" data-share="whatsapp">WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="announcement-card" data-category="news" aria-label="Research center">
+        <div class="card-header"><div class="category-badge category-news">📰 News</div></div>
+        <div class="card-title">New Research Center Inaugurated</div>
+        <div class="card-description">Our campus now hosts a state-of-the-art AI research facility, opening new opportunities for collaboration.</div>
+        <div class="card-meta"><span>📅 Sep 17, 2024</span><span>👤 Research Office</span></div>
+        <div class="card-actions">
+          <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">32</span></button>
+          <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">18</span></button>
+          <div class="share-menu">
+            <button type="button" class="action-btn share-btn"><span>📤</span>Share</button>
+            <div class="share-dropdown" role="menu">
+              <div class="share-option" data-share="linkedin">LinkedIn</div>
+              <div class="share-option" data-share="email">Email</div>
+              <div class="share-option" data-share="whatsapp">WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="announcement-card" data-category="event" aria-label="Webinar">
+        <div class="card-header"><div class="category-badge category-event">🎉 Event</div></div>
+        <div class="card-title">Monthly Alumni Webinar Series</div>
+        <div class="card-description">Join industry experts for monthly knowledge sharing sessions. Next topic: "Digital Transformation in 2024"</div>
+        <div class="card-meta"><span>📅 Sep 16, 2024</span><span>👤 Alumni Relations</span></div>
+        <div class="card-actions">
+          <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">19</span></button>
+          <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">9</span></button>
+          <div class="share-menu">
+            <button type="button" class="action-btn share-btn"><span>📤</span>Share</button>
+            <div class="share-dropdown" role="menu">
+              <div class="share-option" data-share="linkedin">LinkedIn</div>
+              <div class="share-option" data-share="email">Email</div>
+              <div class="share-option" data-share="whatsapp">WhatsApp</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Archive -->
+    <section class="archive-section">
+      <div class="section-title">📚 Past Announcements</div>
+      <div class="announcements-grid">
+        <article class="announcement-card archived-card" data-category="event" aria-label="Summer Internship 2024">
+          <div class="card-header"><div class="category-badge category-event">🎉 Event</div></div>
+          <div class="card-title">Summer Internship Program 2024</div>
+          <div class="card-description">Applications are now closed. Program concluded successfully with 50+ participants.</div>
+          <div class="card-meta"><span>📅 Aug 15, 2024</span><span>👤 Career Services</span><span style="color:#92a1c3">• Archived</span></div>
+          <div class="card-actions">
+            <button type="button" class="action-btn like-btn"><span>❤️</span><span class="like-count">45</span></button>
+            <button type="button" class="action-btn comment-btn"><span>💬</span><span class="comment-count">23</span></button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      // state
+      let currentFilter = 'all';
+      let currentSearch = '';
+
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const searchInput = document.getElementById('searchInput');
+
+      // update visibility based on both filter and search
+      function updateVisibility() {
+        const cards = document.querySelectorAll('.announcement-card');
+        cards.forEach(card => {
+          const cat = card.dataset.category || 'all';
+          const title = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
+          const desc  = (card.querySelector('.card-description')?.textContent || '').toLowerCase();
+
+          const matchesFilter = (currentFilter === 'all') || (cat === currentFilter);
+          const matchesSearch = !currentSearch || title.includes(currentSearch) || desc.includes(currentSearch);
+
+          card.style.display = (matchesFilter && matchesSearch) ? '' : 'none';
+        });
+      }
+
+      // filters
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter || 'all';
+          updateVisibility();
+        });
+      });
+
+      // search
+      searchInput.addEventListener('input', (e) => {
+        currentSearch = (e.target.value || '').toLowerCase().trim();
+        updateVisibility();
+      });
+
+      // like buttons (delegation)
+      function handleLikeClick(btn) {
+        btn.classList.toggle('liked');
+        const countEl = btn.querySelector('.like-count');
+        const n = parseInt(countEl.textContent || '0', 10);
+        countEl.textContent = btn.classList.contains('liked') ? (n + 1) : Math.max(0, n - 1);
+      }
+
+      document.body.addEventListener('click', (e) => {
+        // like
+        const likeBtn = e.target.closest('.like-btn');
+        if (likeBtn) {
+          e.stopPropagation();
+          handleLikeClick(likeBtn);
+          return;
+        }
+
+        // comment
+        const commentBtn = e.target.closest('.comment-btn');
+        if (commentBtn) {
+          e.stopPropagation();
+          alert('Comments will be available soon.');
+          return;
+        }
+
+        // share button open/close
+        const shareBtn = e.target.closest('.share-btn');
+        if (shareBtn) {
+          e.stopPropagation();
+          const menu = shareBtn.closest('.share-menu');
+          const dropdown = menu.querySelector('.share-dropdown');
+          // close other dropdowns
+          document.querySelectorAll('.share-dropdown').forEach(d => { if (d !== dropdown) d.classList.remove('show'); });
+          dropdown.classList.toggle('show');
+          return;
+        }
+
+        // share option clicked
+        const shareOption = e.target.closest('.share-option');
+        if (shareOption) {
+          e.stopPropagation();
+          const kind = shareOption.dataset.share;
+          if (kind === 'linkedin') {
+            window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(location.href), '_blank');
+          } else if (kind === 'email') {
+            window.location.href = 'mailto:?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent('Check this announcement: ' + location.href);
+          } else if (kind === 'whatsapp') {
+            window.open('https://wa.me/?text=' + encodeURIComponent(document.title + ' - ' + location.href), '_blank');
+          }
+          // close dropdowns
+          document.querySelectorAll('.share-dropdown').forEach(d => d.classList.remove('show'));
+          return;
+        }
+
+        // click anywhere else -> close share dropdowns
+        document.querySelectorAll('.share-dropdown').forEach(d => d.classList.remove('show'));
+      });
+
+      // keyboard: escape closes dropdowns
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.querySelectorAll('.share-dropdown').forEach(d => d.classList.remove('show'));
+      });
+
+      // new announcement button placeholder
+      const newAnnouncementBtn = document.getElementById('newAnnouncementBtn');
+      newAnnouncementBtn.addEventListener('click', () => {
+        alert('This demo page does not persist new announcements. Integrate with a backend (Firebase / API) to enable posting.');
+      });
+
+      // initial visibility
+      updateVisibility();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alumni - User Management</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #9aa4b2;
+      --accent: #6ee7b7;
+      --danger: #ff7b7b;
+      --glass: rgba(255, 255, 255, 0.03);
+      --glass-2: rgba(255, 255, 255, 0.02);
+      --radius: 12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #071027 0%, #071b2a 60%);
+      color: #e6eef6;
+      padding: 28px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    header {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .logo .brand {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      padding: 14px;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 20px rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 300px auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .search input {
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: inherit;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select,
+    input[type="file"] {
+      background: var(--glass-2);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      color: inherit;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    button {
+      background: linear-gradient(90deg, var(--accent), #34d399);
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: #042018;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.08);
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* table */
+    .table-wrap {
+      margin-top: 10px;
+      overflow: auto;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      background: rgba(6, 12, 20, 0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.02);
+      transition: background .12s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.015)
+    }
+
+    td {
+      padding: 12px 14px;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #0d2433, #07202a);
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 10px;
+      font-size: 13px;
+    }
+
+    .meta small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .badge {
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .role-admin {
+      background: rgba(110, 231, 183, 0.12);
+      color: var(--accent)
+    }
+
+    .role-moder {
+      background: rgba(255, 223, 138, 0.06);
+      color: #ffd77a
+    }
+
+    .role-alumni {
+      background: rgba(130, 180, 255, 0.06);
+      color: #8fb9ff
+    }
+
+    .role-guest {
+      background: rgba(200, 200, 200, 0.03);
+      color: var(--muted)
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle
+    }
+
+    .status-active {
+      background: #34d399
+    }
+
+    .status-inactive {
+      background: #ffb86b
+    }
+
+    .status-pending {
+      background: #ffd77a
+    }
+
+    .actions button {
+      margin-right: 6px
+    }
+
+    .pagination {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 2, 6, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal {
+      width: 720px;
+      max-width: 95%;
+      background: linear-gradient(180deg, #04131d, #071722);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      background: transparent;
+      color: inherit;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 70px;
+      padding: 8px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      color: inherit
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px
+    }
+
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .small {
+      font-size: 12px
+    }
+
+    .flex {
+      display: flex;
+      align-items: center
+    }
+
+    .center {
+      justify-content: center
+    }
+
+    .spaced {
+      justify-content: space-between
+    }
+
+    .checkbox {
+      transform: scale(1.05)
+    }
+
+    .danger {
+      background: linear-gradient(90deg, #ff8a8a, #ff6b6b);
+      color: #3b0505
+    }
+
+
+    @media (max-width:820px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: auto
+      }
+
+      .form-row {
+        grid-template-columns: 1fr
+      }
+
+      thead th:nth-child(5),
+      td:nth-child(5) {
+        display: none
+      }
+
+      thead th:nth-child(6),
+      td:nth-child(6) {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="#0ea5a9" />
+        <path d="M7 12h10M7 8h10M7 16h6" stroke="#05201f" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+      <div>
+        <div class="brand">Alumni • Admin</div>
+        <div class="muted small">User management dashboard</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="openAddBtn">+ Add user</button>
+      <button class="ghost" id="exportCsvBtn">Export CSV</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+        Import
+        <input id="importCsv" type="file" accept=".csv" style="display:none" />
+      </label>
+    </div>
+  </header>
+
+  <main class="card" role="region" aria-label="User management">
+    <div class="controls">
+      <div class="search card" style="padding:6px 10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round"></path>
+          <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6"></circle>
+        </svg>
+        <input id="q" placeholder="Search name, email, batch, company..." aria-label="Search users" />
+      </div>
+
+      <div class="filters">
+        <select id="filterRole" aria-label="Filter by role">
+          <option value="">All roles</option>
+          <option value="admin">Admin</option>
+          <option value="moderator">Moderator</option>
+          <option value="alumni">Alumni</option>
+          <option value="guest">Guest</option>
+        </select>
+
+        <select id="filterBatch" aria-label="Filter by batch">
+          <option value="">All batches</option>
+        </select>
+
+        <select id="perPage" aria-label="Rows per page">
+          <option value="8">8 / page</option>
+          <option value="16" selected>16 / page</option>
+          <option value="32">32 / page</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="muted small">Selected: <span id="selectedCount">0</span></div>
+        <button class="ghost" id="bulkActivateBtn">Activate</button>
+        <button class="ghost" id="bulkDeactivateBtn">Deactivate</button>
+        <button class="danger" id="bulkDeleteBtn">Delete</button>
+      </div>
+    </div>
+
+    <div class="table-wrap card">
+      <table aria-describedby="tableDesc">
+        <caption id="tableDesc" style="text-align:left;padding:8px 12px;color:var(--muted)">Alumni directory — manage
+          accounts and roles</caption>
+        <thead>
+          <tr>
+            <th style="width:34px"><input id="selectAll" type="checkbox" class="checkbox" aria-label="Select all" />
+            </th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Batch</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th style="width:170px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="spaced" style="display:flex;align-items:center;margin-top:12px;">
+      <div class="muted small" id="summary">0 users</div>
+      <div class="pagination">
+        <button class="ghost" id="prevPage">Prev</button>
+        <div class="muted small" id="pageInfo">1 / 1</div>
+        <button class="ghost" id="nextPage">Next</button>
+      </div>
+    </div>
+  </main>
+
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Add user</h3>
+      <form id="userForm">
+        <div class="form-row">
+          <div>
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="name" type="text" required />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="phone">Contact number</label>
+            <input id="phone" name="phone" type="text" />
+          </div>
+          <div>
+            <label for="batch">Batch (graduation year)</label>
+            <input id="batch" name="batch" type="number" min="1950" max="2100" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="company">Current company / role</label>
+            <input id="company" name="company" type="text" />
+          </div>
+          <div>
+            <label for="role">Role</label>
+            <select id="role" name="role">
+              <option value="alumni">Alumni</option>
+              <option value="moderator">Moderator</option>
+              <option value="admin">Admin</option>
+              <option value="guest">Guest</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+          <div style="flex:1">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" name="notes"></textarea>
+          </div>
+          <div style="width:140px">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="pending">Pending</option>
+            </select>
+            <div class="muted small" style="margin-top:8px">Profile picture (URL)</div>
+            <input id="avatarUrl" type="text" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" id="saveBtn">Save user</button>
+        </div>
+        <input type="hidden" id="editingId" />
+      </form>
+    </div>
+  </div>
+
+  <script>
+
+    const STORAGE_KEY = 'alumni_users_v1';
+    const defaultUsers = [
+      { id: id(), name: 'Ananya Sharma', email: 'ananya.sharma@example.com', phone: '+91 98765 43210', batch: 2020, company: 'Innotech', role: 'alumni', status: 'active', notes: 'Placed at Innotech', avatarUrl: '' },
+      { id: id(), name: 'Rohan Verma', email: 'rohan.verma@example.com', phone: '', batch: 2018, company: 'Freelance', role: 'moderator', status: 'active', notes: 'Event volunteer', avatarUrl: '' },
+      { id: id(), name: 'Pooja Gupta', email: 'pooja.g@example.com', phone: '+91 91234 56789', batch: 2015, company: 'GloboCorp', role: 'admin', status: 'active', notes: 'Alumni lead', avatarUrl: '' },
+      { id: id(), name: 'Arjun Singh', email: 'arjun.s@example.com', phone: '', batch: 2022, company: 'Startup X', role: 'alumni', status: 'pending', notes: 'New join', avatarUrl: '' },
+      { id: id(), name: 'Maya Iyer', email: 'maya.iyer@example.com', phone: '+91 99887 66554', batch: 2019, company: 'DesignCo', role: 'alumni', status: 'inactive', notes: 'Left country', avatarUrl: '' }
+    ];
+
+    function id() { return 'u_' + Math.random().toString(36).slice(2, 9) }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultUsers));
+      return defaultUsers.slice();
+    }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.users)) }
+
+
+    const state = {
+      users: loadData(),
+      q: '',
+      filterRole: '',
+      filterBatch: '',
+      perPage: 16,
+      page: 1,
+      selected: new Set(),
+      editing: null
+    };
+
+    const refs = {
+      tbody: document.getElementById('tbody'),
+      q: document.getElementById('q'),
+      filterRole: document.getElementById('filterRole'),
+      filterBatch: document.getElementById('filterBatch'),
+      perPage: document.getElementById('perPage'),
+      pageInfo: document.getElementById('pageInfo'),
+      prevPage: document.getElementById('prevPage'),
+      nextPage: document.getElementById('nextPage'),
+      summary: document.getElementById('summary'),
+      selectAll: document.getElementById('selectAll'),
+      selectedCount: document.getElementById('selectedCount'),
+      openAddBtn: document.getElementById('openAddBtn'),
+      modalBackdrop: document.getElementById('modalBackdrop'),
+      userForm: document.getElementById('userForm'),
+      cancelBtn: document.getElementById('cancelBtn'),
+      saveBtn: document.getElementById('saveBtn'),
+      editingId: document.getElementById('editingId'),
+      importCsv: document.getElementById('importCsv'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      bulkActivateBtn: document.getElementById('bulkActivateBtn'),
+      bulkDeactivateBtn: document.getElementById('bulkDeactivateBtn'),
+      bulkDeleteBtn: document.getElementById('bulkDeleteBtn')
+    };
+
+
+    function uniqueBatches(users) {
+      const set = new Set(users.map(u => u.batch).filter(Boolean));
+      return Array.from(set).sort((a, b) => b - a);
+    }
+
+    function roleBadge(role) {
+      const map = {
+        admin: 'role-admin',
+        moderator: 'role-moder',
+        alumni: 'role-alumni',
+        guest: 'role-guest'
+      };
+      return `<span class="badge ${map[role] || 'role-guest'}">${role}</span>`;
+    }
+
+    function statusHtml(status) {
+      const map = {
+        active: 'status-active',
+        inactive: 'status-inactive',
+        pending: 'status-pending'
+      };
+      return `<span class="status-dot ${map[status] || 'status-pending'}"></span><span class="muted small">${status}</span>`;
+    }
+
+
+    function render() {
+
+      const batches = uniqueBatches(state.users);
+      refs.filterBatch.innerHTML = '<option value="">All batches</option>' + batches.map(b => `<option value="${b}">${b}</option>`).join('');
+
+
+      let filtered = state.users.filter(u => {
+        if (state.filterRole && u.role !== state.filterRole) return false;
+        if (state.filterBatch && String(u.batch) !== String(state.filterBatch)) return false;
+        if (state.q) {
+          const t = state.q.toLowerCase();
+          if (!(u.name.toLowerCase().includes(t) || (u.email || '').toLowerCase().includes(t) || (u.company || '').toLowerCase().includes(t) || String(u.batch).includes(t))) return false;
+        }
+        return true;
+      });
+
+      const total = filtered.length;
+      const perPage = Number(state.perPage || 16);
+      const pages = Math.max(1, Math.ceil(total / perPage));
+      if (state.page > pages) state.page = pages;
+      const start = (state.page - 1) * perPage;
+      const pageSlice = filtered.slice(start, start + perPage);
+
+
+      refs.summary.textContent = `${total} user${total !== 1 ? 's' : ''} • showing ${start + 1}-${Math.min(start + pageSlice.length, total)}`;
+
+
+      refs.tbody.innerHTML = pageSlice.map(u => {
+        const checked = state.selected.has(u.id) ? 'checked' : '';
+        const avatar = u.avatarUrl ? `<img src="${escapeHtml(u.avatarUrl)}" alt="avatar" style="width:36px;height:36px;border-radius:8px;object-fit:cover;margin-right:10px">` : `<div class="avatar">${initials(u.name)}</div>`;
+        return `
+          <tr data-id="${u.id}">
+            <td><input type="checkbox" class="rowCheckbox checkbox" data-id="${u.id}" ${checked} aria-label="Select user ${escapeHtml(u.name)}"/></td>
+            <td>
+              <div style="display:flex;align-items:center">
+                ${avatar}
+                <div class="meta">
+                  <div style="font-weight:700">${escapeHtml(u.name)}</div>
+                  <small class="muted">${escapeHtml(u.email)}</small>
+                </div>
+              </div>
+            </td>
+            <td><div class="muted small">${escapeHtml(u.phone || '-')}<br><small>${escapeHtml(u.company || '-')}</small></div></td>
+            <td>${u.batch || '-'}</td>
+            <td>${roleBadge(u.role)}</td>
+            <td>${statusHtml(u.status)}</td>
+            <td class="actions">
+              <button class="ghost" data-action="view" data-id="${u.id}">View</button>
+              <button class="ghost" data-action="edit" data-id="${u.id}">Edit</button>
+              <button class="danger" data-action="delete" data-id="${u.id}">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+
+      document.querySelectorAll('.rowCheckbox').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+          updateSelectionUI();
+        });
+      });
+
+      document.querySelectorAll('button[data-action]').forEach(btn => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        btn.addEventListener('click', () => {
+          const user = state.users.find(u => u.id === id);
+          if (!user) return;
+          if (action === 'view') {
+            alert(`${user.name}\n\nEmail: ${user.email}\nPhone: ${user.phone || '-'}\nBatch: ${user.batch || '-'}\nCompany: ${user.company || '-'}\nRole: ${user.role}\nStatus: ${user.status}\n\nNotes:\n${user.notes || '-'}`);
+          } else if (action === 'edit') {
+            openModalForEdit(user);
+          } else if (action === 'delete') {
+            if (confirm('Delete user "' + user.name + '" ? This cannot be undone.')) {
+              state.users = state.users.filter(x => x.id !== id);
+              saveData(); state.selected.delete(id); render();
+            }
+          }
+        });
+      });
+
+
+      refs.pageInfo.textContent = `${state.page} / ${pages}`;
+      refs.prevPage.disabled = state.page <= 1;
+      refs.nextPage.disabled = state.page >= pages;
+
+
+      const visibleIds = pageSlice.map(u => u.id);
+      refs.selectAll.checked = visibleIds.length && visibleIds.every(id => state.selected.has(id));
+      refs.selectAll.indeterminate = visibleIds.some(id => state.selected.has(id)) && !refs.selectAll.checked;
+      refs.selectedCount.textContent = state.selected.size;
+
+
+      saveData();
+    }
+
+    function initials(name = '?') {
+      return name.split(' ').map(s => s.charAt(0).toUpperCase()).slice(0, 2).join('');
+    }
+
+    function escapeHtml(s = '') {
+      return String(s || '').replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
+    }
+
+    function updateSelectionUI() {
+      refs.selectedCount.textContent = state.selected.size;
+
+      const checkboxes = Array.from(document.querySelectorAll('.rowCheckbox'));
+      if (checkboxes.length) {
+        const all = checkboxes.every(cb => cb.checked);
+        const some = checkboxes.some(cb => cb.checked);
+        refs.selectAll.checked = all;
+        refs.selectAll.indeterminate = some && !all;
+      } else {
+        refs.selectAll.checked = false;
+        refs.selectAll.indeterminate = false;
+      }
+    }
+
+
+    refs.q.addEventListener('input', e => { state.q = e.target.value.trim(); state.page = 1; render(); });
+    refs.filterRole.addEventListener('change', e => { state.filterRole = e.target.value; state.page = 1; render(); });
+    refs.filterBatch.addEventListener('change', e => { state.filterBatch = e.target.value; state.page = 1; render(); });
+    refs.perPage.addEventListener('change', e => { state.perPage = Number(e.target.value); state.page = 1; render(); });
+    refs.prevPage.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); render(); });
+    refs.nextPage.addEventListener('click', () => { state.page = state.page + 1; render(); });
+
+    refs.selectAll.addEventListener('change', e => {
+      const checked = e.target.checked;
+      document.querySelectorAll('.rowCheckbox').forEach(cb => {
+        cb.checked = checked;
+        const id = cb.dataset.id;
+        if (checked) state.selected.add(id); else state.selected.delete(id);
+      });
+      updateSelectionUI();
+    });
+
+
+    refs.openAddBtn.addEventListener('click', () => openModalForAdd());
+    refs.cancelBtn.addEventListener('click', closeModal);
+    refs.modalBackdrop.addEventListener('click', e => { if (e.target === refs.modalBackdrop) closeModal(); });
+
+    function openModalForAdd() {
+      state.editing = null;
+      document.getElementById('modalTitle').textContent = 'Add user';
+      refs.userForm.reset();
+      refs.editingId.value = '';
+      refs.modalBackdrop.style.display = 'flex';
+      refs.modalBackdrop.setAttribute('aria-hidden', 'false');
+      document.getElementById('fullName').focus();
+    }
+
+    function openModalForEdit(user) {
+      state.editing = user.id;
+      document.getElementById('modalTitle').textContent = 'Edit user';
+      refs.editingId.value = user.id;
+      document.getElementById('fullName').value = user.name || '';
+      document.getElementById('email').value = user.email || '';
+      document.getElementById('phone').value = user.phone || '';
+      document.getElementById('batch').value = user.batch || '';
+      document.getElementById('company').value = user.company || '';
+      document.getElementById('role').value = user.role || 'alumni';
+      document.getElementById('status').value = user.status || 'active';
+      document.getElementById('notes').value = user.notes || '';
+      document.getElementById('avatarUrl').value = user.avatarUrl || '';
+      refs.modalBackdrop.style.display = 'flex';
+      refs.modalBackdrop.setAttribute('aria-hidden', 'false');
+      document.getElementById('fullName').focus();
+    }
+
+    function closeModal() {
+      refs.modalBackdrop.style.display = 'none';
+      refs.modalBackdrop.setAttribute('aria-hidden', 'true');
+      state.editing = null;
+      refs.userForm.reset();
+    }
+
+    refs.userForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const payload = {
+        name: form.get('name').trim(),
+        email: form.get('email').trim(),
+        phone: form.get('phone').trim(),
+        batch: form.get('batch') ? Number(form.get('batch')) : null,
+        company: form.get('company').trim(),
+        role: form.get('role'),
+        status: form.get('status'),
+        notes: form.get('notes').trim(),
+        avatarUrl: document.getElementById('avatarUrl').value.trim()
+      };
+
+      const editingId = refs.editingId.value;
+      if (editingId) {
+
+        const idx = state.users.findIndex(u => u.id === editingId);
+        if (idx !== -1) {
+          state.users[idx] = { ...state.users[idx], ...payload };
+        }
+      } else {
+
+        state.users.unshift({ id: id(), ...payload });
+      }
+      saveData();
+      closeModal();
+      render();
+    });
+
+
+    refs.exportCsvBtn.addEventListener('click', () => {
+      const rows = state.users.map(u => ({
+        id: u.id, name: u.name, email: u.email, phone: u.phone, batch: u.batch, company: u.company, role: u.role, status: u.status, notes: u.notes, avatarUrl: u.avatarUrl
+      }));
+      const headers = Object.keys(rows[0] || {});
+      const csv = [headers.join(',')].concat(rows.map(r => headers.map(h => csvEscape(r[h])).join(','))).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'alumni_users.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    function csvEscape(v = '') { if (v == null) return ''; return '"' + String(v).replace(/"/g, '""') + '"' }
+
+    refs.importCsv.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = ev.target.result;
+        const parsed = parseCsv(text);
+
+        const imported = parsed.map(r => ({
+          id: id(),
+          name: r.name || (r.Name || ''),
+          email: r.email || (r.Email || ''),
+          phone: r.phone || (r.Phone || ''),
+          batch: r.batch ? Number(r.batch) : (r.Batch ? Number(r.Batch) : null),
+          company: r.company || r.Company || '',
+          role: (r.role || r.Role || 'alumni').toLowerCase(),
+          status: (r.status || r.Status || 'active').toLowerCase(),
+          notes: r.notes || r.Notes || '',
+          avatarUrl: r.avatarUrl || r.AvatarUrl || ''
+        }));
+        state.users = imported.concat(state.users);
+        saveData();
+        render();
+        alert('Imported ' + imported.length + ' users');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+
+    function parseCsv(text) {
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      if (!lines.length) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitCsvLine(lines[i]);
+        const row = {};
+        for (let j = 0; j < headers.length; j++) {
+          row[headers[j]] = (cols[j] || '').replace(/^"|"$/g, '').replace(/""/g, '"');
+        }
+        out.push(row);
+      }
+      return out;
+    }
+    function splitCsvLine(line) {
+      const res = [];
+      let cur = '', inQuote = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '\"') {
+          inQuote = !inQuote;
+          cur += ch;
+        } else if (ch === ',' && !inQuote) {
+          res.push(cur); cur = '';
+        } else cur += ch;
+      }
+      res.push(cur);
+      return res;
+    }
+
+
+    refs.bulkActivateBtn.addEventListener('click', () => { bulkSetStatus('active') });
+    refs.bulkDeactivateBtn.addEventListener('click', () => { bulkSetStatus('inactive') });
+    refs.bulkDeleteBtn.addEventListener('click', () => { if (confirm('Delete selected users?')) bulkDelete(); });
+
+    function bulkSetStatus(status) {
+      if (state.selected.size === 0) { alert('No users selected'); return; }
+      state.users = state.users.map(u => state.selected.has(u.id) ? { ...u, status } : u);
+      saveData(); render();
+    }
+    function bulkDelete() {
+      if (state.selected.size === 0) { alert('No users selected'); return; }
+      state.users = state.users.filter(u => !state.selected.has(u.id));
+      state.selected.clear(); saveData(); render();
+    }
+
+    render();
+
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (refs.modalBackdrop.style.display === 'flex') closeModal();
+      }
+    });
+
+
+    if (state.users.length === 0) {
+      state.users = defaultUsers.slice();
+      saveData();
+      render();
+    }
+  </script>
+</body>
+
+</html>
